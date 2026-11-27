@@ -1,42 +1,66 @@
 package com.pulse;
 
-import com.pulse.KillAuraSettingsScreen;
-import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.gui.Click;
+import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.text.Text;
 
-/**
- * Кастомная кнопка модуля в меню Pulse.
- * ЛКМ (0) — вызывает onPress (вкл/выкл модуль).
- * ПКМ (1) — открывает экран настроек конкретного модуля.
- */
 public class ModuleButton extends ButtonWidget {
 
     private final Runnable onToggle;
     private final Runnable onSettings;
 
-    public ModuleButton(int x, int y, int width, int height, Text message,
-                        Runnable onToggle, Runnable onSettings) {
-        super(x, y, width, height, message, btn -> {}, DEFAULT_NARRATION_SUPPLIER);
+    public ModuleButton(
+            int x,
+            int y,
+            int width,
+            int height,
+            net.minecraft.text.Text message,
+            Runnable onToggle,
+            Runnable onSettings
+    ) {
+        super(
+                x,
+                y,
+                width,
+                height,
+                message,
+                btn -> {
+                },
+                DEFAULT_NARRATION_SUPPLIER
+        );
+
         this.onToggle = onToggle;
         this.onSettings = onSettings;
     }
 
     @Override
-    public boolean mouseClicked(double mouseX, double mouseY, int button) {
-        if (!this.isValidClick(mouseX, mouseY)) {
+    protected void drawIcon(
+            DrawContext context,
+            int mouseX,
+            int mouseY,
+            float deltaTicks
+    ) {
+        // У кнопки нет отдельной иконки.
+    }
+
+    @Override
+    public boolean mouseClicked(Click click, boolean doubled) {
+        if (!this.active || !this.visible) {
             return false;
         }
 
-        if (button == 0) { // ЛКМ — вкл/выкл
-            this.onToggle.run();
-            this.playDownSound(MinecraftClient.getInstance().getSoundManager());
+        if (!this.isMouseOver(click.x(), click.y())) {
+            return false;
+        }
+
+        if (click.button() == 0) {
+            onToggle.run();
             return true;
         }
 
-        if (button == 1) { // ПКМ — настройки
-            this.onSettings.run();
-            this.playDownSound(MinecraftClient.getInstance().getSoundManager());
+        if (click.button() == 1) {
+            onSettings.run();
             return true;
         }
 
